@@ -12,7 +12,13 @@
 
 ## Install the agent skill
 
-Install into Claude Code, Codex, Cursor, Antigravity, OpenCode, or any harness that supports the [Agent Skills](https://agentskills.io/) format:
+Paste this into Claude Code, Codex, Cursor, Antigravity, OpenCode, or any agent that supports the [Agent Skills](https://agentskills.io/) format:
+
+```text
+Read https://cyberdatafeed.com/skill.md and set up CyberDataFeed.
+```
+
+Or install it from a terminal:
 
 ```sh
 npx skills add zazencodes/cyberdatafeed --skill cyberdatafeed
@@ -41,7 +47,7 @@ Or copy [`skills/cyberdatafeed/`](skills/cyberdatafeed/) directly into your agen
 .
 ├── skills/
 │   └── cyberdatafeed/
-│       ├── SKILL.md                             # Concise entry point, auth, first request, router, rules
+│       ├── SKILL.md                             # Concise entry point, auth, setup, router, rules
 │       └── references/
 │           ├── changes-and-streaming.md         # GET /v1/changes, GET /v1/advisories, polling & daily reports
 │           ├── vulnerabilities-and-evidence.md  # Lookups, advisory history, ratings, fixes, timing, discussion
