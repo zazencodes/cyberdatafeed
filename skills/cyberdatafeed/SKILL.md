@@ -134,4 +134,4 @@ Apply these rules to every answer you give a user from CyberDataFeed data:
 - **Read a rollup change by its `identifiers`.** Microsoft, Android and Oracle edit one monthly or quarterly report for months. A change to one lists only the CVEs that the edit touched in `advisory.identifiers`, and `triage` rates only those.
 - **Check `truncated[]`.** Changes, list entries and webhook bodies stay under 16 KB. Fetch `GET /v1/advisories/{id}` when you need a field that was shortened.
 - **Read a 503 before you retry.** With `Retry-After`, wait and send the same request. When `detail` mentions the time limit, make the request smaller first.
-- **Never resume webhooks from `GET /v1/webhooks` `last_seq`.** That field advances on the first delivery attempt even when delivery fails. Track your own last-processed `seq` and backfill `/v1/changes?after=<your_seq>`.
+- **Never resume webhooks from `GET /v1/webhooks` `last_seq`.** That field advances before a change is sent, even when sending it fails. Track your own last-processed `seq` and backfill `/v1/changes?after=<your_seq>`.
