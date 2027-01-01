@@ -15,6 +15,7 @@ Every plan reads the exact same vulnerability data across all three layers.
 Quota rules:
 
 - All keys on an account share the same rate limits and webhooks, so creating a replacement key and revoking the old one causes zero downtime.
+- `GET /v1/latest` needs no key and uses no quota. Its own limit is 30 requests an hour for each IP address, and its list changes once an hour.
 - Every authenticated request counts toward the daily UTC limit — including `GET /` and requests that return an error. Requests rejected by the per-minute limit do **not** count toward the daily limit.
 - Daily quota headers on responses:
   - `X-RateLimit-Limit` — daily request allowance.

@@ -10,6 +10,16 @@
 
 [CyberDataFeed](https://cyberdatafeed.com) provides vulnerability advisories, multi-assessor severity ratings, exploitation evidence, and discussion signals through one JSON API.
 
+## See the latest vulnerabilities
+
+No account needed:
+
+```sh
+curl -sS https://api.cyberdatafeed.com/v1/latest
+```
+
+This returns up to 50 vulnerabilities first seen in the last 24 hours, one JSON object per line. The list refreshes hourly. Ratings, exploitation evidence, fixes, discussion and live changes come with a free account.
+
 ## Install the agent skill
 
 Paste this into Claude Code, Codex, Cursor, Antigravity, OpenCode, or any agent that supports the [Agent Skills](https://agentskills.io/) format:
@@ -28,7 +38,7 @@ Or copy [`skills/cyberdatafeed/`](skills/cyberdatafeed/) directly into your agen
 
 ## Quick start
 
-1. Paste the install line above into your agent. If it finds no API key, it offers two ways to connect:
+1. Paste the install line above into your agent. It shows you a few recent vulnerabilities. If it finds no API key, it offers two ways to connect:
    - **Sign in with your browser (recommended).** Open the link it gives you, sign in or create a free account, check the code and click Approve. Your agent saves its own key to `~/.config/cyberdatafeed/key` and carries on.
    - **Use an API key.** Create one on the [API keys page](https://cyberdatafeed.com/app/keys) and set it as the `CYBERDATAFEED_KEY` environment variable. You may need to restart your agent afterwards. The variable is used first when both exist.
 

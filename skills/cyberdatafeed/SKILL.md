@@ -18,7 +18,7 @@ Data endpoints return JSON. All timestamps are UTC (webhook and delivery records
 
 ## The API key
 
-Keys start with `cdf_live_`. Begin every shell command that calls the API by loading the key, then send it on **every** request, including `GET /`:
+Keys start with `cdf_live_`. Begin every shell command that calls the API by loading the key, then send it on **every** request, including `GET /`. Only `GET /v1/latest` needs no key.
 
 ```sh
 KEY="${CYBERDATAFEED_KEY:-$(cat ~/.config/cyberdatafeed/key)}"
@@ -35,7 +35,7 @@ curl -sS -H "Authorization: Bearer $KEY" \
 HTTP 401 means the key is mistyped or revoked. Tell the user which of the two you used, then stop. Do not try the other one.
 
 - **`CYBERDATAFEED_KEY`:** ask the user to update or remove the variable. Say that a new sign-in has no effect while it is set.
-- **The saved key:** offer a new sign-in (Setup, step 3), which replaces it.
+- **The saved key:** offer a new sign-in (Setup, step 4), which replaces it.
 
 ## Setup
 
@@ -43,7 +43,15 @@ When the user asks you to set up CyberDataFeed, or you need a key and there is n
 
 1. **Install this skill** if it isn't installed yet. Save the whole folder from `https://github.com/zazencodes/cyberdatafeed/tree/main/skills/cyberdatafeed`, including `references/`, as `cyberdatafeed` in your skills directory.
 
-2. **Look for a key.** If there is one, go to step 5.
+2. **Show a preview.** This request needs no account or key. It returns new vulnerabilities from the last 24 hours, one JSON object per line.
+
+   ```sh
+   curl -sS https://api.cyberdatafeed.com/v1/latest | head -n 5
+   ```
+
+   Show the user these entries as a small example of the data: each title, its source, when it was seen and its link. Say that the list refreshes hourly. It is only a preview, so never treat it as complete or use it to say whether a product is affected. If the request fails or returns nothing, say so in a few words and go on.
+
+3. **Look for a key.** If there is one, go to step 6.
 
    ```sh
    if [ -n "$CYBERDATAFEED_KEY" ]; then echo "Using CYBERDATAFEED_KEY"
@@ -51,20 +59,20 @@ When the user asks you to set up CyberDataFeed, or you need a key and there is n
    else echo "No key"; fi
    ```
 
-3. **Start a sign-in**, with your own name in place of `Claude Code`. The user sees it when they approve, and it names the key.
+4. **Start a sign-in**, with your own name in place of `Claude Code`. The user sees it when they approve, and it names the key.
 
    ```sh
    curl -sS https://cyberdatafeed.com/connect/start --data-urlencode "agent=Claude Code"
    ```
 
-   Show the user both options in one message, with the `url` and `user_code` from the response. Keep `device_code` out of the message.
+   Show the user both options in one message, after the preview, with the `url` and `user_code` from the response. Keep `device_code` out of the message.
 
    > To connect CyberDataFeed, choose one:
    >
    > 1. **Sign in with your browser (recommended):** open `url`, check the code is `user_code` and click Approve.
    > 2. **Use an API key:** create one at https://cyberdatafeed.com/app/keys and set it as `CYBERDATAFEED_KEY`. You may need to restart your agent afterwards.
 
-4. **Wait for the approval.** Run this straight after the message, without waiting for a reply. Put the `device_code` in the third line. It saves the key without displaying it.
+5. **Wait for the approval.** Run this straight after the message, without waiting for a reply. Put the `device_code` in the third line. It saves the key without displaying it.
 
    ```sh
    (
@@ -87,14 +95,15 @@ When the user asks you to set up CyberDataFeed, or you need a key and there is n
 
    Run it again while it says it is still waiting. A sign-in lasts 15 minutes. Any other answer says what went wrong: tell the user, and start a new sign-in only when they ask for one. If the user can only see your message once your turn ends, end it there and run this when they reply.
 
-5. **Test the key** with the lookup at the top of [The API key](#the-api-key). HTTP 200 returns JSON with `vulnerabilities[]`, `missing[]` and `ambiguous[]`.
+6. **Test the key** with the lookup at the top of [The API key](#the-api-key). HTTP 200 returns JSON with `vulnerabilities[]`, `missing[]` and `ambiguous[]`.
 
-6. **Tell the user it works** and carry on in this session with what they asked for. If they asked for nothing else, offer a report on today's new, serious vulnerabilities, or ask which products they want to watch.
+7. **Tell the user it works** and carry on in this session with what they asked for. If they asked for nothing else, offer a report on today's new, serious vulnerabilities, or ask which products they want to watch.
 
 ## Reference router (load only what the task needs)
 
 | Task | Endpoints | Read reference |
 | --- | --- | --- |
+| Preview the newest vulnerabilities without a key (up to 50, refreshed hourly) | `GET /v1/latest` | [Setup](#setup), step 2 |
 | Poll new/edited/withdrawn reports, build a daily briefing, or watch a product from scratch | `GET /v1/changes`, `GET /v1/advisories` | [references/changes-and-streaming.md](references/changes-and-streaming.md) |
 | Look up one or many vulnerabilities, inspect ratings, fixes, KEV/SSVC/EPSS, timing, discussion, or read an advisory's revision history | `GET /v1/vulnerabilities/{id}`, `GET /v1/vulnerabilities`, `GET /v1/advisories/{id}` | [references/vulnerabilities-and-evidence.md](references/vulnerabilities-and-evidence.md) |
 | Filter by severity tier, exploitation, ransomware, EPSS, product, source, or layer; interpret `triage` | Shared query params & `triage` | [references/filters-and-triage.md](references/filters-and-triage.md) |
