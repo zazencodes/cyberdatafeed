@@ -9,7 +9,7 @@ Every plan reads the exact same vulnerability data across all three layers.
 | Requests per UTC day | 100 | 10,000 | 100,000 |
 | Requests per minute | 10 | 120 | 300 |
 | Requests at once, after a pause (burst) | 10 | 60 | 120 |
-| Active keys | 1 | 5 | 25 |
+| Active keys | 3 | 5 | 25 |
 | Active webhooks | None | 10 | 50 |
 
 Quota rules:
