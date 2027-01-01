@@ -60,10 +60,11 @@ Apply these rules to every answer you give a user from CyberDataFeed data:
 
 ## Common pitfalls
 
-- **One product can have several IDs.** Search `GET /v1/products?q=...`, inspect `vendor`, `name`, and `aliases`, ignore unrelated distribution packages (`pkg:...`) when looking for an upstream project, and repeat `product=` for every ID that fits (for example, OpenSSL can span `openssl/openssl` and `openssl-projects/openssl-library`).
+- **Use the first product ID.** `GET /v1/products?q=...` lists the project itself first. Older IDs in `previous_ids[]` still work in every filter. Repeat `product=` only when a second result is clearly the same product.
 - **`min_tier` hides unrated reports.** Omit `min_tier` when you need brand-new disclosures that no organization has scored yet.
 - **Keep cursor direction consistent.** Pair `order=newest` with `before=<next>`; pair `order=oldest` (default) with `after=<next>`. Never swap cursors across different filter sets.
 - **URL-encode advisory IDs.** Colons in `source:record` must be encoded in the path: `/v1/advisories/cve-list%3ACVE-2026-152575`.
-- **Inspect `changed[]` and `subject` on multi-CVE rollups.** Monthly vendor rollups (such as Microsoft updates) carry `triage` from many CVEs. Check `changed[]`, `advisory.identifiers`, and `advisory.triage.tier_matches[].subject` before reporting a `revised` rollup as a new critical flaw.
-- **Narrow the window on HTTP 503 timeouts.** `/v1/changes` fails with HTTP 503 (no data, no cursor) if a query exceeds 3 seconds. Shorten `since`/`until` and advance the window rather than retrying the identical broad query.
+- **Read a rollup change by its `identifiers`.** Microsoft, Android and Oracle edit one monthly or quarterly report for months. A change to one lists only the CVEs that the edit touched in `advisory.identifiers`, and `triage` rates only those.
+- **Check `truncated[]`.** Changes, list entries and webhook bodies stay under 16 KB. Fetch `GET /v1/advisories/{id}` when you need a field that was shortened.
+- **Read a 503 before you retry.** With `Retry-After`, wait and send the same request. When `detail` mentions the time limit, make the request smaller first.
 - **Never resume webhooks from `GET /v1/webhooks` `last_seq`.** That field advances on the first delivery attempt even when delivery fails. Track your own last-processed `seq` and backfill `/v1/changes?after=<your_seq>`.

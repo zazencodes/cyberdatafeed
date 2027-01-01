@@ -14,8 +14,8 @@
 | `exploited_only=true` | CISA KEV, active exploitation in CISA SSVC, or an exploitation statement from the original publisher. |
 | `ransomware_only=true` | Known ransomware use in CISA KEV. |
 | `epss_min=0.1` | EPSS probability `>= 0.1` (10%). Range `0` to `1`. |
-| `product` | Product ID from `GET /v1/products`. Repeat to match any of several. |
-| `source` | Source ID from `GET /v1/sources`, or `cve-list`. Repeat to match any of several. |
+| `product` | Product ID from `GET /v1/products`. Repeat to match any of several. Matches every source's reports, including one that names only a CVE of that product. |
+| `source` | Source ID from `sources[]` in `GET /v1/sources`, or `cve-list`. Repeat to match any of several. |
 | `layer` | `existence` or `assessment`. Discussion is available on single vulnerability lookups (`GET /v1/vulnerabilities/{id}`) only. |
 
 **Unrated records:** `min_tier` excludes reports that no organization has rated yet. Omit `min_tier` when you want brand-new disclosures awaiting a rating.
@@ -32,9 +32,9 @@
 | `exploited`, `exploitation_sources[]`, `exploitation_evidence[]` | Whether, where, and why the record counts as exploited. |
 | `ransomware_known` | Whether CISA KEV lists known ransomware use. |
 | `epss_max`, `epss_matches[]` | Highest EPSS forecast (`epss_max` is `null` when none exists). |
-| `linked_refreshed_at` | When linked ratings across CVEs in a multi-CVE report were last merged. |
+| `linked_refreshed_at` | When linked ratings across CVEs in a multi-CVE report were last merged. `null` for a report saved since. |
 
-**Multi-CVE reports:** an advisory naming several CVEs can match on the rating of *any* CVE it references. Always check `subject` on each claim in `triage` (and `changed[]` on change events) to tell whether the rating applies to one specific CVE or the whole advisory.
+**Multi-CVE reports:** an advisory naming several CVEs can match on the rating of *any* CVE it names. Check `subject` on each claim in `triage` to tell whether it applies to one CVE or the whole advisory. Monthly rollups are the exception: only a change to one is rated, and only by the CVEs that the edit touched.
 
 ## Severity-to-tier mapping
 

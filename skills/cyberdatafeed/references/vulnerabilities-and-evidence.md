@@ -21,6 +21,7 @@ Accepts a **CVE**, **GHSA**, or **RUSTSEC** ID and returns all evidence CyberDat
 
 | Field | Meaning |
 | --- | --- |
+| `url` | The official CVE record, to cite. |
 | `assessments[]` | Current severity ratings from every organization. |
 | `assessment_history[]` | Dated NVD, Red Hat, Ubuntu, and SUSE observations. An empty `assessments` list means no rating was given at that time. |
 | `affected[]` | Affected products and version ranges. |
@@ -70,12 +71,14 @@ Returns the current report plus `revisions[]` (`revision`, `seq`, `kind`, `obser
 | `type` | For example `advisory`, `cve_record`, `signal`, or `advance_notification`. |
 | `publisher` | Issuing organization. **Can be `null`.** |
 | `reporter`, `role` | Where CyberDataFeed read it and that source's role. |
-| `identifiers[]`, `mentions[]` | Vulnerabilities the report is about vs only refers to. Capped at 20 entries in lists and `/v1/changes` (`identifier_count` gives the true total; fetch `/v1/advisories/{id}` for all). |
+| `identifiers[]`, `mentions[]` | Vulnerabilities the report is about vs only refers to. Long lists are shortened in lists and `/v1/changes` (`identifier_count` gives the true total; fetch `/v1/advisories/{id}` for all). |
 | `published`, `updated` | Source's own dates. **Can be `null`.** |
 | `withdrawn_at` | Withdrawal date, or `null` unless provided by the source. |
 | `observed_at`, `first_observed_at` | When CyberDataFeed saw this version and the first version. |
 | `assessments[]`, `signals[]` | Severity ratings and exploitation evidence in this report. |
-| `affected[]`, `products[]` | Affected versions and matching product entries (items in `products[]` may be objects with `id` and `basis`). |
+| `affected[]` | Affected products and versions. See below. |
+| `products[]` | The products it is about, each with an `id` to use in filters. |
+| `baseline` | `true` when the report was already there when CyberDataFeed added the source. |
 | `triage` | Filter match summary. |
 
 ## Reading ratings
@@ -96,9 +99,19 @@ Returns the current report plus `revisions[]` (`revision`, `seq`, `kind`, `obser
 
 ## Reading fixes and affected versions
 
-- Read `affected[].versions` together with `defaultStatus`, `versionType`, and any `changes`, comparing versions under the publisher's own scheme. Note that `affected[]` items can vary in shape across sources (for example `{vendor, product}` from CVE List vs nested `{product: {name, vendor}}` from KEV).
-- `unaffected_versions` lists versions the CVE record states are unaffected.
-- `fixed` holds a fix named by the source; `remediations[]` holds Microsoft KBs and builds. Always tell the user to verify at the linked source URL that the fix applies to their exact product/branch.
+Every `affected[]` entry has the same form, whichever source or endpoint it comes from:
+
+| Field | Meaning |
+| --- | --- |
+| `product_id` | The ID to use in filters, or `null` when the product can't be identified. |
+| `vendor`, `product` | The names the source uses. **Can be `null`.** |
+| `range` | Affected versions in the source's own words, or `null`. |
+| `fixed[]` | Versions the source says fix it. Empty when it names none. |
+| `versions[]`, `default_status`, `unaffected_versions[]` | CVE records only: the official version list. |
+| `subject` | The CVE it applies to, when the report covers several. |
+
+- Read `versions` together with `default_status` and each entry's `versionType` and `changes`, comparing versions under the publisher's own scheme.
+- `remediations[]` holds Microsoft KBs and builds. Always tell the user to verify at the linked source URL that the fix applies to their exact product/branch.
 - Empty fix fields mean no fix was extracted, not that no fix exists.
 
 ## Reading timing and ordering
@@ -111,7 +124,8 @@ Returns the current report plus `revisions[]` (`revision`, `seq`, `kind`, `obser
 | When was the change saved to the feed? | `available_at` |
 
 - `published.precision` is `"day"`, `"second"`, or `"subsecond"`. When `precision` is `"day"`, `published.utc` is `null` and `published.value` holds the date string as published. **Never invent a UTC time.**
-- If `published` is `null`, fall back to `first_observed_at` or `observed_at` and explicitly label it as observation time, not publication time.
+- `published.meaning` is `published`, `date_added` (CISA added it to KEV), or `cve_record_published` (the source gives no date, so this is the CVE record's).
+- If `published` is `null`, use `updated`, or `first_observed_at` labeled as observation time, not publication time. With `baseline: true`, the report is older than that.
 - Before claiming who published first, inspect `timeline.caveats`, `timeline.confidence`, `timeline.basis`, and `timeline.reliable_for_ordering`. `basis: "live"` means CyberDataFeed saw it appear live; `baseline`, `backfill`, and `late` mean it existed before collection started.
 
 ## Reading discussion signals

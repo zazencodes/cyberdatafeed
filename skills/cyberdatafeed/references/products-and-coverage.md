@@ -8,12 +8,10 @@ curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
 ```
 
 - Page through results with `cursor=<next>` until `next` is `null`.
-- **One product can have several IDs** because different sources name vendors differently. For example:
-  - `q=GiveWP` returns `liquid-web-stellarwp/givewp`, `givewp`, `nexcess/givewp`, and others.
-  - `q=openssl` can return both `openssl/openssl` (OpenSSL / KEV) and `openssl-projects/openssl-library` (CVE List).
-  - `q=chrome` can span browser and component IDs (`google/chrome`, `google/chrome-blink`, etc.).
-- **Filter out unrelated distro packages when watching an upstream project.** Broad queries like `q=python` or `q=ubuntu` may include many downstream distribution packages (`pkg:rpm/...`, `pkg:deb/...`). Inspect `vendor`, `name`, and `aliases` on each candidate and pick all IDs that genuinely match what the user runs.
-- **Repeat `product=` in every filter query** (`/v1/changes`, `/v1/advisories`, `/v1/vulnerabilities`, or webhook `filters.product[]`) for every matching ID so you do not miss advisories from one source while seeing another.
+- **The project itself comes first.** Use its `id` as `product`. `previous_ids[]` lists older IDs for the same product, such as `nexcess/givewp` for `liquid-web-stellarwp/givewp`. They still work in every filter.
+- Check `vendor`, `name`, and `aliases[]` before you use an ID. Unrelated products can share a name.
+- **Linux distribution packages are left out** and counted in `distribution_packages_hidden`. Add `distribution_packages=true` to list them. Each has its own ID, such as `pkg:deb/ubuntu/openssl`.
+- A product can still have a second ID when nothing in the records links the two names. Repeat `product=` to follow both.
 
 ## Check source health and coverage (`GET /v1/sources`)
 
@@ -34,7 +32,7 @@ Returns two arrays:
 | `last_success`, `last_check` | UTC timestamps, or `null` before the first check. |
 | `gaps[]` | Missed collection periods, each with a reason. |
 
-Use any source's ID (plus `cve-list`) in the `source=` filter.
+Entries in both arrays have an `id` and `layers`. Only an `id` from `sources[]`, or `cve-list`, works in the `source=` filter.
 
 ## Coverage boundaries
 

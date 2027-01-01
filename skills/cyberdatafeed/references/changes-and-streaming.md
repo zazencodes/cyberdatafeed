@@ -58,7 +58,7 @@ curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
 
 2. Page with `before=<next>` while `has_more` is `true`.
 3. Keep `kind: "first_seen"` for new reports; report `revised`, `withdrawn`, and `reinstated` separately.
-4. Several sources can report the same vulnerability. Group results by the CVEs in `advisory.identifiers` (a report may name many CVEs or none; in lists/changes `identifiers` stops at 20 entries — check `identifier_count` and fetch `/v1/advisories/{id}` if truncated).
+4. Several sources can report the same vulnerability. Group results by the CVEs in `advisory.identifiers` (a report may name many CVEs or none; when `truncated[]` names `advisory.identifiers`, `identifier_count` has the full number and `/v1/advisories/{id}` has them all).
 5. Read `advisory.triage.tier_matches` for the ratings behind each match, and cite `advisory.url`.
 6. Check `advisory.published` when the user specifically asks what was *published* today (`first_seen` means new to that source in CyberDataFeed).
 
@@ -71,14 +71,17 @@ curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
 
 ## Recipe: start watching a product
 
-`GET /v1/advisories` returns the current version of each report. It accepts the same filters as `/v1/changes` (without `order`, `since`, or `until`) and pages via `cursor=<next>` until `next` is `null`.
+`GET /v1/advisories` returns the current version of each report. It accepts the same filters as `/v1/changes` (without `since` or `until`).
+
+- **Every report once:** page with `cursor=<next>` until `next` is `null`.
+- **Newest first:** send `order=newest` and page with `before=<next>`. Reports that were already there when CyberDataFeed added their source come last, with `baseline: true`.
 
 To watch a product without missing changes between the initial snapshot and live polling:
 
-1. Find all product IDs via `GET /v1/products?q=<name>`.
-2. Request `GET /v1/advisories?product=<id1>&product=<id2>` (omit `min_tier` if you want unrated reports too) and save `changes_cursor` from the **first** page.
+1. Find the product ID via `GET /v1/products?q=<name>`. The project itself comes first.
+2. Request `GET /v1/advisories?product=<id>` (omit `min_tier` if you want unrated reports too) and save `changes_cursor` from the **first** page.
 3. Page through the remaining advisories with `cursor=<next>` until `next` is `null`.
-4. Switch to `GET /v1/changes?product=<id1>&product=<id2>&after=<changes_cursor>` with the exact same filters.
+4. Switch to `GET /v1/changes?product=<id>&after=<changes_cursor>` with the exact same filters.
 
 ## Change fields and noise handling
 
@@ -90,20 +93,21 @@ To watch a product without missing changes between the initial snapshot and live
 | `observed_at` | When CyberDataFeed saw this version at the source. |
 | `available_at` | When the change was saved. |
 | `advisory` | Current report after the change. |
-| `changed[]` | Edited fields with `field`, `before`, and `after`. Empty if no earlier version is held. |
+| `changed[]` | What an edit changed: `field`, `before`, `after`, and `partial` (true when only the part that differs is shown). Empty for `first_seen`, and for a report already withdrawn when first seen. |
 | `previous_products[]` | Products before the edit (product filters match these too). |
+| `truncated[]` | Fields shortened to keep the change under 16 KB. `GET /v1/advisories/{id}` has the whole report. |
 | `stream` | Always `official`. |
 
 Important semantics:
 
-- **Not emitted as changes:** baselines (records already present when a source was added), bulk imports, and assessment-only updates such as a daily EPSS refresh.
-- **`record.source_hash`:** for CVE List records, `record.source_hash` changes on any upstream edit, including unextracted fields like CPE ranges or CWE. Check `advisory.url` when only `source_hash` changed (or if `changed[]` is empty on a revision).
-- **Multi-CVE rollups:** a `revised` monthly rollup (for example, Microsoft Security Updates) can match `exploited_only`, `epss_min`, or `min_tier` because of older CVEs listed in the same document. Inspect `changed[]`, `advisory.identifiers`, and `advisory.triage.tier_matches[].subject` before treating it as a new critical event.
+- **Not emitted as changes:** baselines (records already present when a source was added), bulk imports, assessment-only updates such as a daily EPSS refresh, and reports saved again with only a new date, credit, or other bookkeeping.
+- **CVE List edits** outside the fields CyberDataFeed extracts are named by their path in the official record, such as `containers.cna.descriptions`.
+- **Monthly rollups** (Microsoft, Android, Oracle): a change covers only the CVEs that the edit added, removed, or altered. `advisory.identifiers` lists them, and `triage` and the filters use nothing else. For Microsoft, `changed[]` uses fields such as `vulnerabilities.added` and `vulnerabilities.cvss`. Rollups name no products, so follow a Microsoft product by its ID.
 
 ## Query timeout (HTTP 503)
 
-A `/v1/changes` request that takes longer than **3 seconds** returns HTTP 503 with no data and no cursor.
+A request that takes longer than **3 seconds** returns HTTP 503 with no data and no cursor. It counts toward your day.
 
-- Do **not** blindly retry the exact same wide query.
-- Shorten the `since`/`until` window (for example, from 7 days to 24 hours or 6 hours) and step the window forward, or reduce `limit`.
-- If `Retry-After` is present, wait that many seconds before retrying.
+- **With `Retry-After`:** the API was busy. Wait that many seconds and send the same request. Sending requests one at a time avoids it.
+- **When `detail` mentions the time limit:** the same request would fail again. Shorten the `since`/`until` window, lower `limit`, or ask for fewer products, then continue from the same cursor.
+- **Otherwise:** part of the data is unavailable. Try again in a few minutes.

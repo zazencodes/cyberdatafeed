@@ -42,5 +42,5 @@ Error responses use `Content-Type: application/problem+json` with a `detail` str
 | `404` | Record not found | Check the ID (and URL-encode `:` in advisory IDs). Coverage may not include that record. |
 | `409` | Alias points to multiple CVEs | Inspect `candidates` in the JSON body and look up the specific CVE ID(s). |
 | `429` | Rate limit reached | Wait `Retry-After` seconds. If the body includes `reset_at`, the daily UTC limit is exhausted. |
-| `503` | Query exceeded 3-second time limit, API is busy, or data unavailable | If `Retry-After` is set, wait that long. If `detail` mentions the time limit, narrow the `since`/`until` window or `limit` instead of repeating the same wide query. |
+| `503` | Query exceeded 3-second time limit, API is busy, or data unavailable | If `Retry-After` is set, wait that long and repeat the request. If `detail` mentions the time limit, narrow the `since`/`until` window or `limit` first. |
 | `500` | Server-side failure | Retry with backoff later. |
