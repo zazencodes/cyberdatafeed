@@ -5,6 +5,7 @@
 - Reading modes (`GET /v1/changes`)
 - Query parameters and response envelope
 - Recipe: see the latest changes
+- Recipe: sort by publication date
 - Recipe: report today's serious vulnerabilities
 - Recipe: follow the stream continuously
 - Recipe: start watching a product (`GET /v1/advisories` to `GET /v1/changes`)
@@ -22,10 +23,11 @@
 
 | Parameter | Meaning |
 | --- | --- |
-| `order` | `oldest` (default) or `newest` first, by `seq`. |
+| `order` | `oldest` (default) or `newest` first. |
+| `sort` | `seq` (default), the order changes reached the feed, or `published`, the date the source gives. |
 | `since`, `until` | UTC bounds on `observed_at` as `YYYY-MM-DDTHH:MM:SSZ`. Includes `since`, excludes `until`. |
-| `after` | Only changes with a higher `seq`. Default `0`. Works with `order=oldest`. |
-| `before` | Only changes with a lower `seq`. Omit to start at the newest. Requires `order=newest`. |
+| `after` | Only changes that come after this `seq`. Default `0`, the start. Works with `order=oldest`. |
+| `before` | Only changes that come before this `seq`. Omit to start at the newest. Requires `order=newest`. |
 | `limit` | `1` to `100`. Default `100`. |
 | Filters | Shared filters: `min_tier`, `exploited_only`, `ransomware_only`, `epss_min`, `product`, `source`, `layer`. |
 
@@ -34,7 +36,7 @@ Response fields beside `changes[]`:
 | Field | Meaning |
 | --- | --- |
 | `has_more` | Whether another matching page exists. |
-| `next` | Cursor for the next page. With `order=newest`, `null` on the last page. |
+| `next` | Cursor for the next page. With `order=newest` or `sort=published`, `null` on the last page. |
 | `head` | Newest `seq` in the feed when answered, whether or not it matches your filters. |
 
 ## Recipe: see the latest changes
@@ -47,6 +49,20 @@ curl -sS -H "Authorization: Bearer $KEY" \
 
 - While `has_more` is `true`, repeat with `before=<next>`. New arrivals while you page do not shift or duplicate items.
 - To transition to continuous polling from this point, save `head` from the first page and follow the stream with `after=<head>` (omitting `order=newest`).
+
+## Recipe: sort by publication date
+
+```sh
+KEY="${CYBERDATAFEED_KEY:-$(cat ~/.config/cyberdatafeed/key)}"
+curl -sS -H "Authorization: Bearer $KEY" \
+  "https://api.cyberdatafeed.com/v1/changes?sort=published&order=newest&limit=25"
+```
+
+- Page with `before=<next>` (`order=newest`) or `after=<next>` (`order=oldest`) until `next` is `null`.
+- A date without a time counts as midnight UTC. Reports whose source gives no date come last in both orders, including those where `published.meaning` is `cve_record_published`.
+- An edit keeps its report's publication date. To see new edits first, omit `sort`.
+- `since` and `until` still limit `observed_at`.
+- Use this sort for reading. To receive every change, follow the stream without `sort`.
 
 ## Recipe: report today's serious vulnerabilities
 

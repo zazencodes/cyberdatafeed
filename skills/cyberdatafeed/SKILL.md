@@ -129,7 +129,7 @@ Apply these rules to every answer you give a user from CyberDataFeed data:
 
 - **Use the first product ID.** `GET /v1/products?q=...` lists the project itself first. Older IDs in `previous_ids[]` still work in every filter. Repeat `product=` only when a second result is clearly the same product.
 - **`min_tier` hides unrated reports.** Omit `min_tier` when you need brand-new disclosures that no organization has scored yet.
-- **Keep cursor direction consistent.** Pair `order=newest` with `before=<next>`; pair `order=oldest` (default) with `after=<next>`. Never swap cursors across different filter sets.
+- **Keep cursor direction consistent.** Pair `order=newest` with `before=<next>`; pair `order=oldest` (default) with `after=<next>`. Never swap cursors across different filter sets or a different `sort`.
 - **URL-encode advisory IDs.** Colons in `source:record` must be encoded in the path: `/v1/advisories/cve-list%3ACVE-2026-152575`.
 - **Read a rollup change by its `identifiers`.** Microsoft, Android and Oracle edit one monthly or quarterly report for months. A change to one lists only the CVEs that the edit touched in `advisory.identifiers`, and `triage` rates only those.
 - **Check `truncated[]`.** Changes, list entries and webhook bodies stay under 16 KB. Fetch `GET /v1/advisories/{id}` when you need a field that was shortened.
