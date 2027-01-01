@@ -23,8 +23,9 @@ Times in webhook and delivery records are **Unix seconds**. All keys on an accou
 ## Create a webhook (`POST /v1/webhooks`)
 
 ```sh
+KEY="${CYBERDATAFEED_KEY:-$(cat ~/.config/cyberdatafeed/key)}"
 curl -sS -X POST \
-  -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
+  -H "Authorization: Bearer $KEY" \
   -H "Content-Type: application/json" \
   -d '{"url": "https://example.org/hook", "filters": {"min_tier": "high", "product": ["liquid-web-stellarwp/givewp"]}}' \
   "https://api.cyberdatafeed.com/v1/webhooks"

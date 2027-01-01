@@ -37,7 +37,7 @@ Error responses use `Content-Type: application/problem+json` with a `detail` str
 | Status | Meaning | What to do |
 | --- | --- | --- |
 | `400` | Invalid parameter or request body (including unknown query parameters) | Read `detail` and fix the request. |
-| `401` | Key is missing, mistyped, or revoked | Verify `CYBERDATAFEED_KEY` and `Authorization: Bearer ...`. |
+| `401` | Key is missing, mistyped, or revoked | Say whether you used `CYBERDATAFEED_KEY` or the saved key, then stop. See "When a key is rejected" in SKILL.md. |
 | `403` | Plan does not include this feature (for example, webhooks on Free) or plan limit reached | Read `detail`; upgrade plan or free a slot. |
 | `404` | Record not found | Check the ID (and URL-encode `:` in advisory IDs). Coverage may not include that record. |
 | `409` | Alias points to multiple CVEs | Inspect `candidates` in the JSON body and look up the specific CVE ID(s). |

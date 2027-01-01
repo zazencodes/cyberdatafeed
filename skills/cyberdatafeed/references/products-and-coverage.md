@@ -3,7 +3,8 @@
 ## Find product IDs (`GET /v1/products`)
 
 ```sh
-curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
+KEY="${CYBERDATAFEED_KEY:-$(cat ~/.config/cyberdatafeed/key)}"
+curl -sS -H "Authorization: Bearer $KEY" \
   "https://api.cyberdatafeed.com/v1/products?q=GiveWP"
 ```
 
@@ -16,7 +17,8 @@ curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
 ## Check source health and coverage (`GET /v1/sources`)
 
 ```sh
-curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
+KEY="${CYBERDATAFEED_KEY:-$(cat ~/.config/cyberdatafeed/key)}"
+curl -sS -H "Authorization: Bearer $KEY" \
   "https://api.cyberdatafeed.com/v1/sources"
 ```
 

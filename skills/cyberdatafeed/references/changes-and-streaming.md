@@ -40,7 +40,8 @@ Response fields beside `changes[]`:
 ## Recipe: see the latest changes
 
 ```sh
-curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
+KEY="${CYBERDATAFEED_KEY:-$(cat ~/.config/cyberdatafeed/key)}"
+curl -sS -H "Authorization: Bearer $KEY" \
   "https://api.cyberdatafeed.com/v1/changes?order=newest&min_tier=high&limit=25"
 ```
 
@@ -52,7 +53,8 @@ curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
 1. Pick a timezone and convert the local day's start (inclusive) and end (exclusive) to UTC. Example for December 28, 2026 in Toronto (`UTC-5`):
 
    ```sh
-   curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
+   KEY="${CYBERDATAFEED_KEY:-$(cat ~/.config/cyberdatafeed/key)}"
+   curl -sS -H "Authorization: Bearer $KEY" \
      "https://api.cyberdatafeed.com/v1/changes?order=newest&since=2026-12-28T05:00:00Z&until=2026-12-29T05:00:00Z&layer=existence&min_tier=high"
    ```
 

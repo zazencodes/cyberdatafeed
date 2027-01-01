@@ -28,15 +28,13 @@ Or copy [`skills/cyberdatafeed/`](skills/cyberdatafeed/) directly into your agen
 
 ## Quick start
 
-1. Create a free account at [cyberdatafeed.com/signup](https://cyberdatafeed.com/signup) (100 API requests/day, no card required).
-2. Create an API key on the [API keys page](https://cyberdatafeed.com/app/keys) (starts with `cdf_live_`).
-3. Export it in your shell:
+1. Paste the install line above into your agent. If it finds no API key, it offers two ways to connect:
+   - **Sign in with your browser (recommended).** Open the link it gives you, sign in or create a free account, check the code and click Approve. Your agent saves its own key to `~/.config/cyberdatafeed/key` and carries on.
+   - **Use an API key.** Create one on the [API keys page](https://cyberdatafeed.com/app/keys) and set it as the `CYBERDATAFEED_KEY` environment variable. You may need to restart your agent afterwards. The variable is used first when both exist.
 
-   ```sh
-   export CYBERDATAFEED_KEY="cdf_live_..."
-   ```
+   The free plan includes 100 API requests a day and three active keys, with no card required.
 
-4. Ask your agent something like:
+2. Ask your agent something like:
    - *"Check what new high or critical vulnerabilities were reported today, who rated each one, whether any are exploited, and what fixes them."*
    - *"Find our stack's product IDs in CyberDataFeed and list any known exploited vulnerabilities for them."*
    - *"Set up a Standard Webhooks receiver for our Pro key and show how to recover missed events if it pauses."*
@@ -47,7 +45,7 @@ Or copy [`skills/cyberdatafeed/`](skills/cyberdatafeed/) directly into your agen
 .
 ├── skills/
 │   └── cyberdatafeed/
-│       ├── SKILL.md                             # Concise entry point, auth, setup, router, rules
+│       ├── SKILL.md                             # Concise entry point, API key, setup, router, rules
 │       └── references/
 │           ├── changes-and-streaming.md         # GET /v1/changes, GET /v1/advisories, polling & daily reports
 │           ├── vulnerabilities-and-evidence.md  # Lookups, advisory history, ratings, fixes, timing, discussion

@@ -39,10 +39,11 @@ Accepts a **CVE**, **GHSA**, or **RUSTSEC** ID and returns all evidence CyberDat
 Pass **either** `id` **or** `product` (each repeatable up to 100 times):
 
 ```sh
-curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
+KEY="${CYBERDATAFEED_KEY:-$(cat ~/.config/cyberdatafeed/key)}"
+curl -sS -H "Authorization: Bearer $KEY" \
   "https://api.cyberdatafeed.com/v1/vulnerabilities?id=CVE-2026-152575&id=CVE-2026-154269"
 
-curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
+curl -sS -H "Authorization: Bearer $KEY" \
   "https://api.cyberdatafeed.com/v1/vulnerabilities?product=liquid-web-stellarwp/givewp&limit=50"
 ```
 
@@ -55,7 +56,8 @@ curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
 Advisory IDs have the form `source:record` (such as `cve-list:CVE-2026-152575`). **URL-encode the colon** in the path:
 
 ```sh
-curl -sS -H "Authorization: Bearer $CYBERDATAFEED_KEY" \
+KEY="${CYBERDATAFEED_KEY:-$(cat ~/.config/cyberdatafeed/key)}"
+curl -sS -H "Authorization: Bearer $KEY" \
   "https://api.cyberdatafeed.com/v1/advisories/cve-list%3ACVE-2026-152575"
 ```
 
