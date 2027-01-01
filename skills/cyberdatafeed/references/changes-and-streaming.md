@@ -126,6 +126,6 @@ Important semantics:
 
 A request that takes longer than **3 seconds** returns HTTP 503 with no data and no cursor. It counts toward your day.
 
-- **With `Retry-After`:** the API was busy. Wait that many seconds and send the same request. Sending requests one at a time avoids it.
+- **With `Retry-After`:** the API is busy or its data is briefly out of reach. Wait that many seconds and send the same request.
 - **When `detail` mentions the time limit:** the same request would fail again. Shorten the `since`/`until` window, lower `limit`, or ask for fewer products, then continue from the same cursor.
 - **Otherwise:** part of the data is unavailable. Try again in a few minutes.

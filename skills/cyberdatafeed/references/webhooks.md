@@ -31,7 +31,7 @@ curl -sS -X POST \
   "https://api.cyberdatafeed.com/v1/webhooks"
 ```
 
-- `url` must be public and use **HTTPS**. Redirects are not followed.
+- `url` must use **HTTPS** and a public domain name. Redirects are not followed.
 - `filters` types: `product` and `source` are JSON arrays of strings, `exploited_only` and `ransomware_only` are booleans, `epss_min` is a number (`0`–`1`), `min_tier` and `layer` are strings. Omit `filters` to receive every change.
 - **Save `id`, `secret` (shown once), and `last_seq` immediately.** Initialize your own persisted processed-sequence cursor to this initial `last_seq`.
 
@@ -77,7 +77,7 @@ After a failed delivery, CyberDataFeed retries with growing delays starting at 1
 
 Recovery steps:
 
-1. **Use your own persisted `seq`**, not `GET /v1/webhooks`'s `last_seq`. `GET /v1/webhooks` advances `last_seq` on the first delivery attempt — even when that attempt fails — so resuming from it silently skips failed events. Start your own `seq` tracker at the `last_seq` returned by `POST /v1/webhooks` at creation time, and advance it only as you process changes contiguously.
+1. **Use your own persisted `seq`**, not `GET /v1/webhooks`'s `last_seq`. `GET /v1/webhooks` advances `last_seq` before a change is sent, even when sending it fails, so resuming from it silently skips failed events. Start your own `seq` tracker at the `last_seq` returned by `POST /v1/webhooks` at creation time, and advance it only as you process changes contiguously.
 2. Delete the paused webhook (`DELETE /v1/webhooks/{id}`) and create a new one (`POST /v1/webhooks`) with the same filters (save its new `id`, `secret`, and initial `last_seq`).
 3. Backfill missed changes by polling `GET /v1/changes?after=<your_seq>` with the exact same filters until `has_more` is `false`. If `/v1/changes` returns HTTP 503 due to the 3-second query limit, narrow `since`/`until` windows and step forward.
 4. Deduplicate overlapping events between the backfill and the new webhook by change `id` (`webhook-id`).
